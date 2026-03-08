@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Per Sofia ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    color: white;
+    text-align: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    transition: background 3s ease;
+}
+
+/* Canvas particelle */
+#particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Card glassmorphism */
+.card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 50px 40px 35px;
+    border-radius: 32px;
+    width: 390px;
+    max-width: 92vw;
+    box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.25),
+        0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+    animation: cardIn 1.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cardIn {
+    from { opacity: 0; transform: scale(0.7) translateY(40px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Emoji flottante */
+.emoji-top {
+    font-size: 52px;
+    display: block;
+    margin-bottom: 18px;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%       { transform: translateY(-12px) rotate(3deg); }
+}
+
+/* Testi */
+#text {
+    font-family: 'Dancing Script', cursive;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    min-height: 45px;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+    line-height: 1.3;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+#sub {
+    font-size: 15px;
+    font-weight: 300;
+    min-height: 45px;
+    line-height: 1.7;
+    opacity: 0.92;
+    transition: opacity 0.5s ease;
+}
+
+/* Foto circolare */
+.photo-wrapper {
+    margin: 22px auto 0;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid rgba(255,255,255,0.65);
+    box-shadow:
+        0 0 0 6px rgba(255,255,255,0.15),
+        0 10px 30px rgba(255, 80, 120, 0.4);
+    opacity: 0;
+    transform: scale(0.7) rotate(-5deg);
+    transition: opacity 1s ease, transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.photo-wrapper.visible {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+.photo-wrapper img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+}
+
+/* Progress dots */
+.dots {
+    display: flex;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 22px;
+}
+
+.dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+    transition: all 0.4s ease;
+}
+
+.dot.active {
+    background: white;
+    transform: scale(1.4);
+    box-shadow: 0 0 10px rgba(255,255,255,0.9);
+}
+
+/* Bottoni */
+.button-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+#openLetter {
+    padding: 14px 38px;
+    border: none;
+    border-radius: 50px;
+    background: white;
+    color: #ff4d6d;
+    font-weight: 700;
+    font-size: 16px;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#openLetter:hover {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.22);
+}
+
+#openLetter:active { transform: scale(0.96); }
+
+/* Indicatore musica */
+.music-indicator {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    opacity: 0.75;
+}
+
+.music-indicator.active { display: flex; }
+
+.music-bars {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 14px;
+}
+
+.music-bars span {
+    width: 3px;
+    background: white;
+    border-radius: 3px;
+    animation: bar 0.9s ease-in-out infinite;
+}
+
+.music-bars span:nth-child(1) { height: 5px;  animation-delay: 0s; }
+.music-bars span:nth-child(2) { height: 13px; animation-delay: 0.2s; }
+.music-bars span:nth-child(3) { height: 8px;  animation-delay: 0.4s; }
+.music-bars span:nth-child(4) { height: 11px; animation-delay: 0.1s; }
+
+@keyframes bar {
+    0%, 100% { transform: scaleY(0.4); }
+    50%       { transform: scaleY(1.2); }
+}
+
+/* Cuori & scintille */
+.heart, .spark {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+}
+
+@keyframes fall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(400deg); opacity: 0; }
+}
+
+@keyframes sparkOut {
+    0%   { transform: scale(1) translate(0, 0); opacity: 1; }
+    100% { transform: scale(0) translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+@media(max-width: 400px) {
+    .card { padding: 30px 18px 25px; }
+    #text { font-size: 25px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="card">
+    <span class="emoji-top" id="emojiTop">💌</span>
+    <h2 id="text">Ciao Pupetta mia ❤️</h2>
+    <p id="sub">Ho fatto una piccola sorpresa per te.</p>
+
+    <div class="photo-wrapper" id="photoWrapper">
+        <img src="sofia.jpg" alt="Foto di Sofia">
+    </div>
+
+    <div class="dots" id="dots"></div>
+
+    <div class="button-group">
+        <button id="openLetter">Apri la lettera 💌</button>
+        <div class="music-indicator" id="musicIndicator">
+            <div class="music-bars">
+                <span></span><span></span><span></span><span></span>
+            </div>
+            In riproduzione ♪
+        </div>
+    </div>
+</div>
+
+<!-- ✅ FIX AUDIO: preload="auto" per caricare il file subito -->
+<audio id="music" src="canzone.mp3" loop preload="auto"></audio>
+
+<script>
+const messages = [
+    { emoji: "💌", text: "Sai una cosa Patatina?",              sub: "In un mondo con 8 miliardi di persone..." },
+    { emoji: "💕", text: "Io sono felicissimo",                 sub: "che proprio tu sia nella mia vita ❤️" },
+    { emoji: "🌸", text: "Anche se siamo lontani",              sub: "con il tuo sorriso riesci sempre a farmi sentire vicino." },
+    { emoji: "📸", text: "Sono già 5 mesi insieme",             sub: "e ogni giorno con te è come se fosse il primo.", showPhoto: true },
+    { emoji: "🌹", text: "Buona Festa della Donna pupetta mia 🌹", sub: "Ti amo tantissimissimissimo<br>Dal tuo Lalo ❤️" }
+];
+
+const bgColors = [
+    ['#ff758c','#ff7eb3'],
+    ['#ff9a9e','#fad0c4'],
+    ['#a18cd1','#fbc2eb'],
+    ['#fbc2eb','#a6c1ee'],
+    ['#ff9a9e','#fecfef']
+];
+
+let step = 0;
+let msgInterval = null;
+
+const textEl        = document.getElementById("text");
+const subEl         = document.getElementById("sub");
+const photoWrapper  = document.getElementById("photoWrapper");
+const music         = document.getElementById("music");
+const button        = document.getElementById("openLetter");
+const musicIndicator= document.getElementById("musicIndicator");
+const dotsContainer = document.getElementById("dots");
+const emojiTop      = document.getElementById("emojiTop");
+
+// Crea dots
+messages.forEach(() => {
+    const d = document.createElement("div");
+    d.className = "dot";
+    dotsContainer.appendChild(d);
+});
+
+function updateDots(i) {
+    document.querySelectorAll('.dot').forEach((d, idx) => {
+        d.classList.toggle('active', idx === i);
+    });
+}
+
+// Typewriter con supporto HTML (es. <br>)
+function typeWriter(el, text, i = 0) {
+    if (i === 0) el.innerHTML = "";
+    if (i >= text.length) return;
+
+    if (text[i] === '<') {
+        const end = text.indexOf('>', i);
+        if (end !== -1) {
+            el.innerHTML += text.substring(i, end + 1);
+            setTimeout(() => typeWriter(el, text, end + 1), 30);
+            return;
+        }
+    }
+
+    el.innerHTML += text.charAt(i);
+    setTimeout(() => typeWriter(el, text, i + 1), 38);
+}
+
+// Cuori che cadono
+function createHeart() {
+    const el = document.createElement("div");
+    el.className = "heart";
+    el.innerHTML = ['❤️','💕','💖','💗','🌸','✨'][Math.floor(Math.random() * 6)];
+    el.style.left     = Math.random() * 100 + "vw";
+    el.style.top      = "-30px";
+    el.style.fontSize = (12 + Math.random() * 16) + "px";
+    el.style.animation= `fall ${3 + Math.random() * 4}s linear forwards`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 7500);
+}
+
+// Scintille esplosive sul testo
+function explodeHearts() {
+    const rect = textEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top  + rect.height / 2;
+    for (let i = 0; i < 14; i++) {
+        const spark = document.createElement("div");
+        spark.className = "spark";
+        const angle = (i / 14) * 2 * Math.PI;
+        const dist  = 55 + Math.random() * 70;
+        spark.style.setProperty('--dx', Math.cos(angle) * dist + "px");
+        spark.style.setProperty('--dy', Math.sin(angle) * dist + "px");
+        spark.innerHTML = ['💖','✨','🌸','💕','⭐'][Math.floor(Math.random() * 5)];
+        spark.style.left      = cx + "px";
+        spark.style.top       = cy + "px";
+        spark.style.animation = "sparkOut 0.85s ease-out forwards";
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 900);
+    }
+}
+
+// Prossimo messaggio
+function nextMessage() {
+    if (step >= messages.length) { clearInterval(msgInterval); return; }
+    const msg = messages[step];
+
+    // Fade out
+    textEl.style.opacity   = '0';
+    textEl.style.transform = 'translateY(-12px)';
+    subEl.style.opacity    = '0';
+
+    setTimeout(() => {
+        // Aggiorna emoji
+        emojiTop.innerHTML = msg.emoji;
+
+        // Fade in + typewriter
+        textEl.style.transition = 'none';
+        textEl.style.transform  = 'translateY(12px)';
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                textEl.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                textEl.style.opacity    = '1';
+                textEl.style.transform  = 'translateY(0)';
+                subEl.style.opacity     = '1';
+                typeWriter(textEl, msg.text);
+                typeWriter(subEl, msg.sub);
+            });
+        });
+
+        if (msg.showPhoto) {
+            setTimeout(() => photoWrapper.classList.add('visible'), 400);
+        }
+
+        explodeHearts();
+        updateDots(step);
+
+        const [c1, c2] = bgColors[Math.min(step, bgColors.length - 1)];
+        document.body.style.background  = `linear-gradient(135deg, ${c1}, ${c2})`;
+        document.body.style.transition  = 'background 2s ease';
+
+        step++;
+    }, 420);
+}
+
+// ─────────────────────────────────────────────
+// ✅ FIX AUDIO PRINCIPALE
+// I browser moderni bloccano l'autoplay: play() restituisce
+// una Promise, quindi gestiamo correttamente il caso di errore.
+// ─────────────────────────────────────────────
+function tryPlayMusic() {
+    music.volume = 0.8;
+    const promise = music.play();
+    if (promise !== undefined) {
+        promise
+            .then(() => {
+                musicIndicator.classList.add('active');
+            })
+            .catch(err => {
+                console.warn("⚠️ Audio bloccato dal browser:", err);
+                // Secondo tentativo dopo un breve delay
+                setTimeout(() => {
+                    music.play()
+                        .then(() => musicIndicator.classList.add('active'))
+                        .catch(() => console.warn("Audio non disponibile."));
+                }, 800);
+            });
+    }
+}
+
+// Click pulsante
+button.addEventListener("click", () => {
+    tryPlayMusic();
+    nextMessage();
+    msgInterval = setInterval(nextMessage, 5200);
+    setInterval(createHeart, 380);
+    button.style.display = "none";
+});
+
+// ─────────────────────────────────────────────
+// Particelle scintillanti sullo sfondo (canvas)
+// ─────────────────────────────────────────────
+const canvas = document.getElementById('particles');
+const ctx    = canvas.getContext('2d');
+
+function resizeCanvas() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+    constructor() { this.reset(true); }
+    reset(init = false) {
+        this.x  = Math.random() * canvas.width;
+        this.y  = init ? Math.random() * canvas.height : Math.random() * canvas.height;
+        this.r  = Math.random() * 2.5 + 0.5;
+        this.vx = (Math.random() - 0.5) * 0.4;
+        this.vy = (Math.random() - 0.5) * 0.4;
+        this.pulse  = Math.random() * Math.PI * 2;
+        this.baseOp = Math.random() * 0.4 + 0.15;
+    }
+    update() {
+        this.x    += this.vx;
+        this.y    += this.vy;
+        this.pulse+= 0.025;
+        this.alpha = this.baseOp + Math.sin(this.pulse) * 0.15;
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+    }
+    draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.alpha);
+        ctx.fillStyle   = 'white';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+const particles = Array.from({ length: 70 }, () => new Particle());
+
+function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animateParticles);
+}
+
+animateParticles();
+</script>
+</body>
+</html>
